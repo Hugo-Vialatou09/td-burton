@@ -6,7 +6,7 @@ permissions:
   contents: read # lire le code
   pages: write # publier sur Pages
   id-token: write # authentification du déploiement
-concurrency:
+concurrency: 
   group: pages
   cancel-in-progress: true # un nouveau déploiement annule l’ancien
 jobs:
