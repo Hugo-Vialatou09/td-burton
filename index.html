@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TD A-Frame</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a-scene>
+  <!-- Cube de 1 m de côté posé sur le sol (y = 0.5, la moitié de sa hauteur) et éloigné de 4 mètres de la caméra -->
+  <a-sphere
+    width="1"
+    height="1"
+    depth="1"
+    position="0 1.5 -4"
+    color="red"
+  ></a-sphere>
+  <!-- Sol : 60 m × 60 m, tourné de -90° autour de x pour que sa face visible regarde vers le haut -->
+  <a-plane
+    position="0 0 -15"
+    rotation="-90 0 0"
+    width="60"
+    height="60"
+    color="red"
+  ></a-plane>
+</a-scene>
+    
+  </body>
+</html>
