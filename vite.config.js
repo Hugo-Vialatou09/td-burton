@@ -4,5 +4,5 @@ import { defineConfig } from "vite";
 // https://identifiant.github.io/nom-du-depot/ : base doit donc valoir "/nom-du-depot/"
 // (avec les deux « / »). Une valeur incorrecte donne une page blanche en production.
 export default defineConfig({
-  base: "/<td-burton>/", // remplacez <REPO_NAME> par le nom exact de votre dépôt
+  base: "/td-burton", // remplacez <REPO_NAME> par le nom exact de votre dépôt
 });
