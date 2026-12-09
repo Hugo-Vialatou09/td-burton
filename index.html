@@ -24,6 +24,13 @@
 
       <a-assets timeout="10000">
         <a-asset-item
+          id="Walls-glb"
+          src="models/Walls.glb"
+        ></a-asset-item>
+      </a-assets>
+
+      <a-assets timeout="10000">
+        <a-asset-item
           id="Ventilateur-glb"
           src="models/Ventilateur.glb"
         ></a-asset-item>
@@ -35,8 +42,14 @@
       </a-entity>
 
       <!-- Ventilateur -->
-      <a-entity position="0 3 -4">
+      <!-- <a-entity position="0 3 -4">
         <a-gltf-model src="#Ventilateur-glb"></a-gltf-model>
+      </a-entity> -->
+
+      <!-- Walls -->
+      <a-entity position="0 0 -10"
+      Rotation="0 -120 0">
+        <a-gltf-model src="#Walls-glb"></a-gltf-model>
       </a-entity>
 
       <!-- Sol -->
