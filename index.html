@@ -5,6 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TD A-Frame</title>
+    <link rel="icon" href="data:," />
     <script type="module" src="/src/main.js"></script>
   </head>
 
@@ -43,6 +44,27 @@
         ></a-asset-item>
       </a-assets>
 
+      <a-assets timeout="10000">
+        <a-asset-item
+          id="Cactus-glb"
+          src="models/Cactus.glb"
+        ></a-asset-item>
+      </a-assets>
+
+      <a-assets timeout="10000">
+        <a-asset-item
+          id="chaise-glb"
+          src="models/Chaise.glb"
+        ></a-asset-item>
+      </a-assets>
+
+      <a-assets timeout="10000">
+        <a-asset-item
+          id="Floor-glb"
+          src="models/Floor.glb"
+        ></a-asset-item>
+      </a-assets>
+
       <!-- Jukebox -->
       <a-entity position="4.3 0 -5.4"
       rotation = "0 310 0"
@@ -64,17 +86,36 @@
 
       <!-- Table ronde -->
       <a-entity position="0 0 -2.5"
-      scale="2 1 2">
-          <a-gltf-model src="#table-ronde-glb"></a-gltf-model>  
+      scale="2 1.4 2">
+        <a-gltf-model src="#table-ronde-glb"></a-gltf-model>
+      </a-entity>
+
+      <!-- Cactus -->
+      <a-entity position="5 0 -4.5"
+      rotation ="0 90 0"
+      scale="1 0.5 1">
+        <a-gltf-model src="#Cactus-glb" diner-finish="cactus"></a-gltf-model>
+      </a-entity>
+
+      <!-- Chaise -->
+      <a-entity position="-1.15 0 -2.5"
+      rotation="0 90 0"
+      scale="1.5 1.5 1.5">
+        <a-gltf-model src="#chaise-glb" diner-finish="chaise"></a-gltf-model>
+      </a-entity>
+
+      <a-entity position="1.15 0 -2.5"
+      rotation="0 270 0"
+      scale="1.5 1.5 1.5">
+        <a-gltf-model src="#chaise-glb" diner-finish="chaise"></a-gltf-model>
+      </a-entity>
 
       <!-- Sol -->
-      <a-plane
-        position="0 0 -15"
-        rotation="-90 0 0"
-        width="60"
-        height="60"
-        color="#6D073B"
-      ></a-plane>
+      <a-entity position="1 0 -10"
+      rotation="0 310 0"
+      scale="1 1 1.3333333333">
+        <a-gltf-model src="#Floor-glb" diner-finish="floor"></a-gltf-model>
+      </a-entity>
 
     </a-scene>
   </body>

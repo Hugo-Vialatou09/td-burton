@@ -4,7 +4,7 @@ import "./style.css";
 const { THREE } = AFRAME;
 
 AFRAME.registerComponent("diner-finish", {
-  schema: { default: "", oneOf: ["", "walls", "jukebox"] },
+  schema: { default: "", oneOf: ["", "walls", "jukebox", "floor"] },
 
   init() {
     this.originalMaterials = new Map();
@@ -24,6 +24,37 @@ AFRAME.registerComponent("diner-finish", {
       this.finishes.push(material);
       return material;
     };
+
+    if (this.data === "floor") {
+      const tileFinish = {
+        roughness: 0.35,
+        side: THREE.DoubleSide,
+        vertexColors: true,
+        transparent: true,
+      };
+      const tiles = new Map([
+        ["Floor_Tile_A", makeFinish({ ...tileFinish, color: "#3B3B3B" })],
+        ["Floor_Tile_B", makeFinish({ ...tileFinish, color: "#676767" })],
+      ]);
+
+      model.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const material = mesh.material;
+        const position = mesh.geometry.getAttribute("position");
+        const colors = new Float32Array(position.count * 4).fill(1);
+        for (let i = 0; i < position.count; i++) {
+          // Fade toward the two open edges in the floor model's local space.
+          const distance = Math.max(position.getX(i), position.getZ(i));
+          colors[i * 4 + 3] = 1 - THREE.MathUtils.smoothstep(distance, 4.5, 7.5);
+        }
+        mesh.geometry.setAttribute("color", new THREE.BufferAttribute(colors, 4));
+        this.originalMaterials.set(mesh, material);
+        mesh.material = Array.isArray(material)
+          ? material.map((tile) => tiles.get(tile.name) ?? tile)
+          : tiles.get(material.name) ?? material;
+      });
+      return;
+    }
 
     const walls = this.data === "walls";
     const base = makeFinish({
