@@ -36,8 +36,17 @@
         ></a-asset-item>
       </a-assets>
 
+      <a-assets timeout="10000">
+        <a-asset-item
+          id="table-ronde-glb"
+          src="models/Table-Dinner-Ronde.glb"
+        ></a-asset-item>
+      </a-assets>
+
       <!-- Jukebox -->
-      <a-entity position="0 0 -8" scale="0.3 0.3 0.3">
+      <a-entity position="4.3 0 -5.4"
+      rotation = "0 310 0"
+        >
         <a-gltf-model src="#Jukebox-glb"></a-gltf-model>
       </a-entity>
 
@@ -47,10 +56,15 @@
       </a-entity> -->
 
       <!-- Walls -->
-      <a-entity position="0 0 -10"
-      Rotation="0 -120 0">
+      <a-entity position="1 0 -10"
+      Rotation="0 310 0">
         <a-gltf-model src="#Walls-glb"></a-gltf-model>
       </a-entity>
+
+      <!-- Table ronde -->
+      <a-entity position="0 0 -5" scale="0.3
+  0.3 0.3">
+          <a-gltf-model src="#table-ronde-glb"></a-gltf-model>  
 
       <!-- Sol -->
       <a-plane
