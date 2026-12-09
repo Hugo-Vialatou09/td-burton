@@ -11,7 +11,7 @@
   <body>
     <a-scene
       background="color: #A61730"
-      fog="type: exponential; color: #A61730; density: 0.02"
+      fog="type: exponential; color: #A61730; density: 0.2"
     >
 
       <!-- Chargement du modèle 3D -->
@@ -39,7 +39,7 @@
       <a-assets timeout="10000">
         <a-asset-item
           id="table-ronde-glb"
-          src="models/Table-Dinner-Ronde.glb"
+          src="models/Table_Dinner_Ronde.glb"
         ></a-asset-item>
       </a-assets>
 
@@ -47,7 +47,7 @@
       <a-entity position="4.3 0 -5.4"
       rotation = "0 310 0"
         >
-        <a-gltf-model src="#Jukebox-glb"></a-gltf-model>
+        <a-gltf-model src="#Jukebox-glb" diner-finish="jukebox"></a-gltf-model>
       </a-entity>
 
       <!-- Ventilateur -->
@@ -58,7 +58,7 @@
       <!-- Walls -->
       <a-entity position="1 0 -10"
       Rotation="0 310 0">
-        <a-gltf-model src="#Walls-glb"></a-gltf-model>
+        <a-gltf-model src="#Walls-glb" diner-finish="walls"></a-gltf-model>
       </a-entity>
 
       <!-- Table ronde -->
@@ -72,7 +72,7 @@
         rotation="-90 0 0"
         width="60"
         height="60"
-        color="red"
+        color="#6D073B"
       ></a-plane>
 
     </a-scene>
