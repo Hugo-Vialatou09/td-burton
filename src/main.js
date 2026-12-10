@@ -3,8 +3,41 @@ import "./style.css";
 
 const { THREE } = AFRAME;
 
+AFRAME.registerComponent("gltf-loop", {
+  schema: { type: "string" },
+
+  init() {
+    this.onModelLoaded = ({ detail: { model } }) => this.playClip(model);
+    this.el.addEventListener("model-loaded", this.onModelLoaded);
+
+    const model = this.el.getObject3D("mesh");
+    if (model) this.playClip(model);
+  },
+
+  playClip(model) {
+    this.mixer?.stopAllAction();
+    this.mixer = null;
+
+    const clip = model.animations?.find(({ name }) => name === this.data);
+    if (!clip) return;
+
+    this.mixer = new THREE.AnimationMixer(model);
+    this.mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play();
+  },
+
+  tick(_time, delta) {
+    this.mixer?.update(delta / 1000);
+  },
+
+  remove() {
+    this.el.removeEventListener("model-loaded", this.onModelLoaded);
+    this.mixer?.stopAllAction();
+    this.mixer = null;
+  },
+});
+
 AFRAME.registerComponent("diner-finish", {
-  schema: { default: "", oneOf: ["", "walls", "jukebox", "floor"] },
+  schema: { default: "", oneOf: ["", "walls", "jukebox", "floor", "fan"] },
 
   init() {
     this.originalMaterials = new Map();
@@ -52,6 +85,32 @@ AFRAME.registerComponent("diner-finish", {
         mesh.material = Array.isArray(material)
           ? material.map((tile) => tiles.get(tile.name) ?? tile)
           : tiles.get(material.name) ?? material;
+      });
+      return;
+    }
+
+    if (this.data === "fan") {
+      const fog = this.el.sceneEl.getDOMAttribute("fog");
+      const { color } = typeof fog === "string" ? AFRAME.utils.styleParser.parse(fog) : fog ?? {};
+      if (!color) return;
+
+      const tintedMaterials = new Map();
+      const tint = (material) => {
+        if (!tintedMaterials.has(material)) {
+          const tinted = material.clone();
+          tinted.color.set(color);
+          tinted.fog = true;
+          tintedMaterials.set(material, tinted);
+          this.finishes.push(tinted);
+        }
+        return tintedMaterials.get(material);
+      };
+
+      model.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const material = mesh.material;
+        this.originalMaterials.set(mesh, material);
+        mesh.material = Array.isArray(material) ? material.map(tint) : tint(material);
       });
       return;
     }
