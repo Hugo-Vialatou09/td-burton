@@ -37,10 +37,11 @@ AFRAME.registerComponent("gltf-loop", {
 });
 
 AFRAME.registerComponent("diner-finish", {
-  schema: { default: "", oneOf: ["", "walls", "jukebox", "floor", "fan"] },
+  schema: { default: "", oneOf: ["", "walls", "jukebox", "floor", "fan", "cabinet", "lamp"] },
 
   init() {
     this.originalMaterials = new Map();
+    this.originalLightColors = new Map();
     this.finishes = [];
     this.onModelLoaded = ({ detail: { model } }) => this.applyFinish(model);
     this.el.addEventListener("model-loaded", this.onModelLoaded);
@@ -115,6 +116,47 @@ AFRAME.registerComponent("diner-finish", {
       return;
     }
 
+    if (this.data === "cabinet" || this.data === "lamp") {
+      const lamp = this.data === "lamp";
+      const palette = lamp ? new Map([
+        ["Lamp_Stem_Material", "#D57A50"],
+        ["Lamp_Base_Material", "#420A29"],
+        ["Lamp_Shade_Outer_Material", "#931744"],
+        ["Lamp_Shade_Inner_Material", "#FEA667"],
+      ]) : new Map([
+        ["Cabinet_Base_Material", "#420A29"],
+        ["Cabinet_Body_Material", "#6D073B"],
+        ["Cabinet_Doors_Material", "#931744"],
+        ["Cabinet_Drawers_Material", "#931744"],
+        ["Cabinet_Top_Material", "#420A29"],
+        ["Cabinet_Handles_Material", "#FEA667"],
+        ["Cabinet_Trim_Material", "#D57A50"],
+      ]);
+      const finishes = new Map();
+
+      model.traverse((mesh) => {
+        if (lamp && mesh.isLight) {
+          this.originalLightColors.set(mesh, mesh.color.clone());
+          mesh.color.set("#FEA667");
+        }
+        if (!mesh.isMesh || !palette.has(mesh.material.name)) return;
+        const material = mesh.material;
+        if (!finishes.has(material)) {
+          const finish = material.clone();
+          finish.color.set(palette.get(material.name));
+          if (material.name === "Lamp_Shade_Inner_Material") {
+            finish.emissive.set("#FE8D29");
+            finish.emissiveIntensity = 0.6;
+          }
+          this.finishes.push(finish);
+          finishes.set(material, finish);
+        }
+        this.originalMaterials.set(mesh, material);
+        mesh.material = finishes.get(material);
+      });
+      return;
+    }
+
     const walls = this.data === "walls";
     const base = makeFinish({
       color: walls ? "#931744" : "#6D073B",
@@ -143,6 +185,8 @@ AFRAME.registerComponent("diner-finish", {
   },
 
   restoreMaterials() {
+    for (const [light, color] of this.originalLightColors) light.color.copy(color);
+    this.originalLightColors.clear();
     for (const [mesh, material] of this.originalMaterials) mesh.material = material;
     this.originalMaterials.clear();
     for (const material of this.finishes) material.dispose();
