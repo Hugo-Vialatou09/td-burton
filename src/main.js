@@ -37,7 +37,7 @@ AFRAME.registerComponent("gltf-loop", {
 });
 
 AFRAME.registerComponent("diner-finish", {
-  schema: { default: "", oneOf: ["", "walls", "jukebox", "floor", "fan", "cabinet", "lamp"] },
+  schema: { default: "", oneOf: ["", "walls", "jukebox", "floor", "fan", "cabinet", "lamp", "bottle", "burger"] },
 
   init() {
     this.originalMaterials = new Map();
@@ -116,22 +116,39 @@ AFRAME.registerComponent("diner-finish", {
       return;
     }
 
-    if (this.data === "cabinet" || this.data === "lamp") {
+    const palettes = {
+      lamp: {
+        Lamp_Stem_Material: "#D57A50",
+        Lamp_Base_Material: "#420A29",
+        Lamp_Shade_Outer_Material: "#931744",
+        Lamp_Shade_Inner_Material: "#FEA667",
+      },
+      cabinet: {
+        Cabinet_Base_Material: "#420A29",
+        Cabinet_Body_Material: "#6D073B",
+        Cabinet_Doors_Material: "#931744",
+        Cabinet_Drawers_Material: "#931744",
+        Cabinet_Top_Material: "#420A29",
+        Cabinet_Handles_Material: "#FEA667",
+        Cabinet_Trim_Material: "#D57A50",
+      },
+      bottle: {
+        Bottle_Glass_Material: "#931744",
+        Bottle_Logo_Material: "#FEA667",
+        Bottle_Cap_Material: "#420A29",
+      },
+      burger: {
+        "Burger | Bottom_Bun": "#D57A50",
+        "Burger | Lettuce": "#BF4668",
+        "Burger | Patty": "#A61730",
+        "Burger | Sesame_Seeds": "#FEA667",
+        "Burger | Pink lettering": "#DD7587",
+        "Burger | Top_Bun": "#D57A50",
+      },
+    };
+    const palette = palettes[this.data];
+    if (palette) {
       const lamp = this.data === "lamp";
-      const palette = lamp ? new Map([
-        ["Lamp_Stem_Material", "#D57A50"],
-        ["Lamp_Base_Material", "#420A29"],
-        ["Lamp_Shade_Outer_Material", "#931744"],
-        ["Lamp_Shade_Inner_Material", "#FEA667"],
-      ]) : new Map([
-        ["Cabinet_Base_Material", "#420A29"],
-        ["Cabinet_Body_Material", "#6D073B"],
-        ["Cabinet_Doors_Material", "#931744"],
-        ["Cabinet_Drawers_Material", "#931744"],
-        ["Cabinet_Top_Material", "#420A29"],
-        ["Cabinet_Handles_Material", "#FEA667"],
-        ["Cabinet_Trim_Material", "#D57A50"],
-      ]);
       const finishes = new Map();
 
       model.traverse((mesh) => {
@@ -139,14 +156,19 @@ AFRAME.registerComponent("diner-finish", {
           this.originalLightColors.set(mesh, mesh.color.clone());
           mesh.color.set("#FEA667");
         }
-        if (!mesh.isMesh || !palette.has(mesh.material.name)) return;
+        if (!mesh.isMesh || !Object.hasOwn(palette, mesh.material.name)) return;
         const material = mesh.material;
         if (!finishes.has(material)) {
           const finish = material.clone();
-          finish.color.set(palette.get(material.name));
+          finish.color.set(palette[material.name]);
           if (material.name === "Lamp_Shade_Inner_Material") {
             finish.emissive.set("#FE8D29");
             finish.emissiveIntensity = 0.6;
+          }
+          if (material.name === "Bottle_Logo_Material") finish.transmission = 0.25;
+          if (this.data === "burger") {
+            finish.emissive.copy(finish.color);
+            finish.emissiveIntensity = 1.35;
           }
           this.finishes.push(finish);
           finishes.set(material, finish);
