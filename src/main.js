@@ -1,8 +1,65 @@
 import AFRAME from "aframe";
-import "./style.css";
 import { decorate } from "./decor.js";
 
 const { THREE } = AFRAME;
+
+// Sur mobile, look-controls consulte cette permission dès son initialisation.
+const scene = document.querySelector("a-scene");
+if (window.DeviceOrientationEvent?.requestPermission && !scene.components["device-orientation-permission-ui"]) {
+  scene.initComponent("device-orientation-permission-ui", "");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const ecran = document.getElementById("ecran-entree");
+  const bouton = document.getElementById("btn-entrer");
+
+  // Attendre la caméra et les composants si le clic arrive très tôt.
+  const ready = scene.renderStarted ? Promise.resolve() : new Promise((resolve) => {
+    scene.addEventListener("renderstart", resolve, { once: true });
+  });
+  ready.then(() => scene.camera.el.pause());
+
+  bouton.addEventListener("click", async () => {
+    if (bouton.disabled) return;
+    bouton.disabled = true;
+    const context = scene.audioListener?.context ?? THREE.AudioContext.getContext();
+    const resume = () => {
+      if (context.state === "suspended" || context.state === "interrupted") {
+        return context.resume();
+      }
+    };
+
+    // Le navigateur exige que resume soit appelé directement pendant le clic.
+    try {
+      await resume();
+    } catch {
+      bouton.disabled = false;
+      ecran.querySelector("p").textContent = "SON BLOQUÉ — RÉESSAYEZ";
+      return;
+    }
+
+    await ready;
+    ecran.style.opacity = "0";
+    setTimeout(() => ecran.remove(), 1000);
+    scene.camera.el.play();
+    scene.addEventListener("enter-vr", resume);
+    scene.addEventListener("exit-vr", resume);
+
+    // L’autoplay natif peut démarrer avant le clic. On le diffère avec data-autoplay.
+    scene.querySelectorAll("[sound][data-autoplay]").forEach((el) => {
+      const sound = el.components.sound;
+      const play = () => {
+        if (!sound.pool.children.some((source) => source.isPlaying)) {
+          sound.playSound(prepareLoop);
+        }
+      };
+      if (sound.loaded) play();
+      else el.addEventListener("sound-loaded", play, {
+        once: true, signal: el.components["jukebox-audio"].events.signal,
+      });
+    });
+  });
+});
 
 // Fondu de 120 ms pour éviter un clic entre deux boucles.
 function prepareLoop(audio) {
@@ -24,21 +81,8 @@ AFRAME.registerComponent("jukebox-audio", {
   dependencies: ["sound"],
 
   init() {
-    const scene = this.el.sceneEl;
-    const context = scene.audioListener.context;
-    const resume = () => {
-      if (context.state === "suspended" || context.state === "interrupted") {
-        context.resume().catch(console.warn);
-      }
-    };
     this.events = new AbortController();
     const options = { signal: this.events.signal };
-    for (const event of ["pointerdown", "touchend", "keydown", "click"]) {
-      window.addEventListener(event, resume, { ...options, capture: true });
-    }
-    scene.addEventListener("enter-vr", resume, options);
-    scene.addEventListener("exit-vr", resume, options);
-
     const sound = this.el.components.sound;
     const discs = this.el.parentEl.querySelectorAll(".vinyle");
     // Le grésillement baisse pendant les deux dernières sorties.
@@ -47,13 +91,9 @@ AFRAME.registerComponent("jukebox-audio", {
     }, options);
     const lastDisc = discs[discs.length - 1];
     lastDisc?.addEventListener("animationcomplete__sortie", () => {
-      this.el.removeEventListener("sound-loaded", start);
+      this.events.abort();
       sound.stopSound();
     }, options);
-
-    const start = () => sound.playSound(prepareLoop);
-    if (sound.loaded) start();
-    else this.el.addEventListener("sound-loaded", start, { ...options, once: true });
   },
 
   remove() {
@@ -148,6 +188,14 @@ AFRAME.registerComponent("eject-vinyl", {
       // Un seul disque revient, après son propre tour de salle.
       const chosen = this.data[Math.floor(Math.random() * this.data.length)];
       chosen.components["vinyl-flight"].jukebox = this.el;
+
+      // Charger uniquement le morceau choisi pendant le vol.
+      const musique = document.getElementById("jukebox-musique");
+      musique.setAttribute("sound", "src", `url(${chosen.dataset.musique})`);
+      chosen.addEventListener("animationcomplete__retour", () => {
+        musique.emit("play-track", {}, false);
+      }, { once: true });
+
       const lastDisc = this.data[this.data.length - 1];
       lastDisc.addEventListener("animationcomplete__sortie", () => {
         this.el.emit("stop-vibration", {}, false);

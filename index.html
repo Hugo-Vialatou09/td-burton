@@ -5,10 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TD A-Frame</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.js"></script>
   </head>
 
   <body>
+    <div id="ecran-entree">
+      <p>METTEZ UN CASQUE AUDIO</p>
+      <button id="btn-entrer">ENTRER DANS LE LIEU</button>
+    </div>
+
     <!-- background fixe la couleur du fond. fog estompe les objets avec la distance.
          Plus density est élevée, plus les objets disparaissent vite dans la brume. -->
     <a-scene
@@ -136,13 +142,18 @@
           animation__reset="property: rotation; to: 0 0 0; dur: 150; easing: easeInOutSine;
                             startEvents: stop-vibration; pauseEvents: click, insert"
         ></a-gltf-model>
-        <a-gltf-model id="vinyle" class="vinyle" mixin="sortie-vinyle" src="#vinyle-glb"></a-gltf-model>
-        <a-gltf-model id="vinyle-red" class="vinyle" mixin="sortie-vinyle" src="#vinyle-red-glb"></a-gltf-model>
-        <a-gltf-model id="vinyle-mint" class="vinyle" mixin="sortie-vinyle" src="#vinyle-mint-glb"></a-gltf-model>
-        <a-gltf-model id="vinyle-magenta" class="vinyle" mixin="sortie-vinyle" src="#vinyle-magenta-glb"></a-gltf-model>
-        <a-gltf-model id="vinyle-turquoise" class="vinyle" mixin="sortie-vinyle" src="#vinyle-turquoise-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle" class="vinyle" data-musique="sounds/Musique_1.mp3" mixin="sortie-vinyle" src="#vinyle-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-red" class="vinyle" data-musique="sounds/Musique_2.mp3" mixin="sortie-vinyle" src="#vinyle-red-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-mint" class="vinyle" data-musique="sounds/Musique_3.mp3" mixin="sortie-vinyle" src="#vinyle-mint-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-magenta" class="vinyle" data-musique="sounds/Musique_4.mp3" mixin="sortie-vinyle" src="#vinyle-magenta-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-turquoise" class="vinyle" data-musique="sounds/Musique_5.mp3" mixin="sortie-vinyle" src="#vinyle-turquoise-glb"></a-gltf-model>
         <a-entity
-          id="jukebox-sound"
+          id="jukebox-musique"
+          sound="on: play-track; positional: true; volume: 0.9;
+                 distanceModel: inverse; refDistance: 1.5; rolloffFactor: 1.3"
+        ></a-entity>
+        <a-entity
+          id="jukebox-sound" data-autoplay
           sound="src: #son-jukebox; loop: true; positional: true; volume: 0.9;
                  distanceModel: inverse; refDistance: 1.5; rolloffFactor: 1.3"
           animation__fondu="property: sound.volume; to: 0; dur: 2000; easing: easeInOutSine;
