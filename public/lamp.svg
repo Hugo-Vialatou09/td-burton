@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="208">
+  <filter id="soft" x="-25%" y="-40%" width="150%" height="180%">
+    <feGaussianBlur stdDeviation="14"/>
+  </filter>
+  <rect x="50" y="30" width="260" height="148" rx="12" fill="#ff762c" opacity=".65" filter="url(#soft)"/>
+</svg>
