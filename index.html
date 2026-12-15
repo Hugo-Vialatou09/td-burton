@@ -27,12 +27,23 @@
         <!-- Chaque vinyle démarre son propre son à la fin de sa sortie. -->
         <a-mixin
           id="sortie-vinyle" position="0 0.91 0.13" visible="false" vinyl-flight
-          sound="src: #son-ovni; on: animationcomplete__sortie; loop: true; positional: true;
+          sound="src: #son-ovni; on: animationcomplete__sortie; stopOn: animationcomplete__chute;
+                 loop: true; positional: true;
                  volume: 0.25; distanceModel: inverse; refDistance: 1; rolloffFactor: 1.4"
           animation__sortie="property: position; from: 0 0.91 0.13; to: 0 1.05 0.68;
                              dur: 850; easing: easeOutCubic; startEvents: eject"
           animation__inclinaison="property: rotation; from: 0 0 0; to: 62 0 0;
                                   delay: 300; dur: 550; easing: easeInOutSine; startEvents: eject"
+          animation__retour="property: position; from: 0 1.05 0.68; to: 0 0.91 0.13;
+                             dur: 850; easing: easeInOutSine; startEvents: insert"
+          animation__silence="property: sound.volume; to: 0; dur: 800;
+                              easing: easeInOutSine; startEvents: insert"
+          animation__chute="property: object3D.position.y; to: 0.002; dur: 660;
+                            easing: easeInQuad; startEvents: drop"
+          animation__plat="property: rotation; to: 0 0 0; dur: 630;
+                           easing: easeOutSine; startEvents: drop"
+          animation__finvol="property: sound.volume; to: 0; dur: 600;
+                             easing: easeInOutSine; startEvents: drop"
         ></a-mixin>
         <audio id="son-jukebox" src="sounds/Old_Radio.mp3" preload="auto"></audio>
       </a-assets>
@@ -121,9 +132,9 @@
           diner-finish="jukebox"
           animation__tremblement="property: rotation; from: 0 -2 0; to: 0 2 0;
                                   dur: 80; loop: true; dir: alternate; easing: linear;
-                                  startEvents: click; pauseEvents: stop-vibration"
+                                  startEvents: click, insert; pauseEvents: stop-vibration"
           animation__reset="property: rotation; to: 0 0 0; dur: 150; easing: easeInOutSine;
-                            startEvents: stop-vibration; pauseEvents: click"
+                            startEvents: stop-vibration; pauseEvents: click, insert"
         ></a-gltf-model>
         <a-gltf-model id="vinyle" class="vinyle" mixin="sortie-vinyle" src="#vinyle-glb"></a-gltf-model>
         <a-gltf-model id="vinyle-red" class="vinyle" mixin="sortie-vinyle" src="#vinyle-red-glb"></a-gltf-model>

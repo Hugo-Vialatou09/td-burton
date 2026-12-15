@@ -135,11 +135,19 @@ AFRAME.registerComponent("eject-vinyl", {
         this.el.emit("stop-vibration", {}, false);
       }
     },
+    insert({ detail }) {
+      for (const disc of this.data) {
+        if (disc !== detail.disc) disc.emit("drop", {}, false);
+      }
+    },
   },
 
   tick(time) {
     if (!this.ejectAt || time < this.ejectAt) return;
     if (this.next === 0) {
+      // Un seul disque revient, après son propre tour de salle.
+      const chosen = this.data[Math.floor(Math.random() * this.data.length)];
+      chosen.components["vinyl-flight"].jukebox = this.el;
       const lastDisc = this.data[this.data.length - 1];
       lastDisc.addEventListener("animationcomplete__sortie", () => {
         this.el.emit("stop-vibration", {}, false);
@@ -162,13 +170,23 @@ AFRAME.registerComponent("vinyl-flight", {
       this.start = this.el.sceneEl.time;
       this.exit = this.el.object3D.position.clone();
     },
+    drop() {
+      // Arrêter l'orbite pour garder la position en X et Z pendant la chute.
+      this.exit = null;
+    },
+    animationcomplete__retour() {
+      this.el.setAttribute("visible", false);
+      this.el.components.sound.stopSound();
+      this.jukebox.emit("stop-vibration", {}, false);
+    },
   },
 
   tick(time) {
     if (!this.exit) return;
     const disc = this.el.object3D;
-    const t = (time - this.start) / 1000;
-    const angle = 2 * Math.PI * (time - this.start) / lapDuration;
+    const elapsed = time - this.start;
+    const t = elapsed / 1000;
+    const angle = 2 * Math.PI * elapsed / lapDuration;
     const lift = THREE.MathUtils.smoothstep(t, 0, 1.5);
 
     // Trajectoire autour des tables, avec 18 cm d'oscillation verticale.
@@ -180,7 +198,17 @@ AFRAME.registerComponent("vinyl-flight", {
     disc.parent.worldToLocal(disc.position);
     disc.position.lerp(this.exit, 1 - lift);
 
-    disc.rotation.set(THREE.MathUtils.degToRad(62), -angle, 0, "YXZ");
+    // Le disque choisi se remet à plat devant la fente.
+    const approach = this.jukebox
+      ? THREE.MathUtils.smoothstep(elapsed, lapDuration - 1500, lapDuration)
+      : 0;
+    disc.position.lerp(this.exit, approach);
+    disc.rotation.set(THREE.MathUtils.degToRad(62) * (1 - approach), -angle, 0, "YXZ");
     disc.rotateY(3 * t);
+    if (approach === 1) {
+      this.exit = null;
+      this.el.emit("insert", {}, false);
+      this.jukebox.emit("insert", { disc: this.el }, false);
+    }
   },
 });
