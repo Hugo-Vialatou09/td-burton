@@ -12,9 +12,9 @@ const finishes = {
 };
 
 const lampColors = {
-  Lamp_Stem_Material: "#D57A50",
-  Lamp_Base_Material: "#420A29",
-  Lamp_Shade_Outer_Material: "#931744",
+  Lamp_Stem_Material: finishes.base.color,
+  Lamp_Base_Material: finishes.base.color,
+  Lamp_Shade_Outer_Material: finishes.base.color,
   Lamp_Shade_Inner_Material: "#FF8545",
 };
 
@@ -57,7 +57,13 @@ function createMaterial(type, key) {
   }
 
   const material = key.isMaterial ? key.clone() : new THREE.MeshStandardMaterial(finishes[key]);
-  if (type === "lamp") material.color.set(lampColors[key.name]);
+  if (type === "lamp") {
+    material.color.set(lampColors[key.name]);
+    if (key.name !== "Lamp_Shade_Inner_Material") {
+      material.metalness = 0;
+      material.roughness = finishes.base.roughness;
+    }
+  }
   if (key.name === "Lamp_Shade_Inner_Material") {
     material.emissive.set("#FF6500");
     material.emissiveIntensity = 2;

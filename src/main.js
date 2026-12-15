@@ -40,6 +40,17 @@ AFRAME.registerComponent("jukebox-audio", {
     scene.addEventListener("exit-vr", resume, options);
 
     const sound = this.el.components.sound;
+    const discs = this.el.parentEl.querySelectorAll(".vinyle");
+    // Le grésillement baisse pendant les deux dernières sorties.
+    discs[discs.length - 2]?.addEventListener("eject", () => {
+      this.el.emit("fade-out", {}, false);
+    }, options);
+    const lastDisc = discs[discs.length - 1];
+    lastDisc?.addEventListener("animationcomplete__sortie", () => {
+      this.el.removeEventListener("sound-loaded", start);
+      sound.stopSound();
+    }, options);
+
     const start = () => sound.playSound(prepareLoop);
     if (sound.loaded) start();
     else this.el.addEventListener("sound-loaded", start, { ...options, once: true });
@@ -103,24 +114,73 @@ AFRAME.registerComponent("diner-finish", {
   },
 });
 
-// Le clic du regard lance les deux secondes de tremblement.
+const lapDuration = 18000; // Un tour en 18 secondes.
+const ejectInterval = 1200; // 1,2 seconde entre deux vinyles.
+
 AFRAME.registerComponent("eject-vinyl", {
-  schema: { type: "selector" },
+  schema: { type: "selectorAll" },
+
+  init() {
+    this.next = 0;
+  },
 
   events: {
     click() {
-      this.ejectAt = this.el.sceneEl.time + 2000;
+      if (this.next === 0) this.ejectAt = this.el.sceneEl.time + 2000;
     },
     mouseleave() {
-      this.ejectAt = null;
+      // Après le premier disque, la série continue sans le regard.
+      if (this.next === 0) {
+        this.ejectAt = null;
+        this.el.emit("stop-vibration", {}, false);
+      }
     },
   },
 
   tick(time) {
     if (!this.ejectAt || time < this.ejectAt) return;
-    this.ejectAt = null;
-    this.el.emit("eject", {}, false);
-    this.data.setAttribute("visible", true);
-    this.data.emit("eject", {}, false);
+    if (this.next === 0) {
+      const lastDisc = this.data[this.data.length - 1];
+      lastDisc.addEventListener("animationcomplete__sortie", () => {
+        this.el.emit("stop-vibration", {}, false);
+      }, { once: true });
+      this.el.classList.remove("cible");
+    }
+
+    const disc = this.data[this.next];
+    disc.setAttribute("visible", true);
+    disc.emit("eject", {}, false);
+    this.next++;
+    this.ejectAt = this.next < this.data.length ? time + ejectInterval : null;
+  },
+});
+
+// Le vol commence quand le disque a fini de sortir du jukebox.
+AFRAME.registerComponent("vinyl-flight", {
+  events: {
+    animationcomplete__sortie() {
+      this.start = this.el.sceneEl.time;
+      this.exit = this.el.object3D.position.clone();
+    },
+  },
+
+  tick(time) {
+    if (!this.exit) return;
+    const disc = this.el.object3D;
+    const t = (time - this.start) / 1000;
+    const angle = 2 * Math.PI * (time - this.start) / lapDuration;
+    const lift = THREE.MathUtils.smoothstep(t, 0, 1.5);
+
+    // Trajectoire autour des tables, avec 18 cm d'oscillation verticale.
+    disc.position.set(
+      3.2 * Math.cos(angle),
+      2.15 + 0.18 * Math.sin(2 * t),
+      -4.4 + 2.65 * Math.sin(angle),
+    );
+    disc.parent.worldToLocal(disc.position);
+    disc.position.lerp(this.exit, 1 - lift);
+
+    disc.rotation.set(THREE.MathUtils.degToRad(62), -angle, 0, "YXZ");
+    disc.rotateY(3 * t);
   },
 });

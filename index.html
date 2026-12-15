@@ -19,6 +19,21 @@
       <a-assets timeout="10000">
         <a-asset-item id="Jukebox-glb" src="models/Jukebox.glb"></a-asset-item>
         <a-asset-item id="vinyle-glb" src="models/Vinyl.glb"></a-asset-item>
+        <a-asset-item id="vinyle-red-glb" src="models/Vinyl_Record_Red.glb"></a-asset-item>
+        <a-asset-item id="vinyle-mint-glb" src="models/Vinyl_Record_Mint.glb"></a-asset-item>
+        <a-asset-item id="vinyle-magenta-glb" src="models/Vinyl_Record_Magenta.glb"></a-asset-item>
+        <a-asset-item id="vinyle-turquoise-glb" src="models/Vinyl_Record_Turquoise.glb"></a-asset-item>
+        <audio id="son-ovni" src="sounds/Ovni_Sound.mp3" preload="auto"></audio>
+        <!-- Chaque vinyle démarre son propre son à la fin de sa sortie. -->
+        <a-mixin
+          id="sortie-vinyle" position="0 0.91 0.13" visible="false" vinyl-flight
+          sound="src: #son-ovni; on: animationcomplete__sortie; loop: true; positional: true;
+                 volume: 0.25; distanceModel: inverse; refDistance: 1; rolloffFactor: 1.4"
+          animation__sortie="property: position; from: 0 0.91 0.13; to: 0 1.05 0.68;
+                             dur: 850; easing: easeOutCubic; startEvents: eject"
+          animation__inclinaison="property: rotation; from: 0 0 0; to: 62 0 0;
+                                  delay: 300; dur: 550; easing: easeInOutSine; startEvents: eject"
+        ></a-mixin>
         <audio id="son-jukebox" src="sounds/Old_Radio.mp3" preload="auto"></audio>
       </a-assets>
 
@@ -101,27 +116,26 @@
       <a-entity position="4.3 0 -5.4" rotation="0 310 0" scale="1.2 1.2 1.2">
         <a-gltf-model
           class="cible"
-          eject-vinyl="#vinyle"
+          eject-vinyl=".vinyle"
           src="#Jukebox-glb"
           diner-finish="jukebox"
           animation__tremblement="property: rotation; from: 0 -2 0; to: 0 2 0;
                                   dur: 80; loop: true; dir: alternate; easing: linear;
-                                  startEvents: click; pauseEvents: mouseleave, eject"
+                                  startEvents: click; pauseEvents: stop-vibration"
           animation__reset="property: rotation; to: 0 0 0; dur: 150; easing: easeInOutSine;
-                            startEvents: mouseleave, eject; pauseEvents: click"
+                            startEvents: stop-vibration; pauseEvents: click"
         ></a-gltf-model>
-        <!-- Mouvement du disque -->
-        <a-gltf-model
-          id="vinyle" src="#vinyle-glb" position="0 0.91 0.13" visible="false"
-          animation__sortie="property: position; from: 0 0.91 0.13; to: 0 1.05 0.68;
-                             dur: 850; easing: easeOutCubic; startEvents: eject"
-          animation__inclinaison="property: rotation; from: 0 0 0; to: 62 0 0;
-                                  delay: 300; dur: 550; easing: easeInOutSine; startEvents: eject"
-        ></a-gltf-model>
+        <a-gltf-model id="vinyle" class="vinyle" mixin="sortie-vinyle" src="#vinyle-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-red" class="vinyle" mixin="sortie-vinyle" src="#vinyle-red-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-mint" class="vinyle" mixin="sortie-vinyle" src="#vinyle-mint-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-magenta" class="vinyle" mixin="sortie-vinyle" src="#vinyle-magenta-glb"></a-gltf-model>
+        <a-gltf-model id="vinyle-turquoise" class="vinyle" mixin="sortie-vinyle" src="#vinyle-turquoise-glb"></a-gltf-model>
         <a-entity
           id="jukebox-sound"
           sound="src: #son-jukebox; loop: true; positional: true; volume: 0.9;
                  distanceModel: inverse; refDistance: 1.5; rolloffFactor: 1.3"
+          animation__fondu="property: sound.volume; to: 0; dur: 2000; easing: easeInOutSine;
+                            startEvents: fade-out"
           jukebox-audio
         ></a-entity>
       </a-entity>
